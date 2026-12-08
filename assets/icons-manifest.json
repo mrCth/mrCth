@@ -1,0 +1,20 @@
+{
+  "php": "php/php-original.svg",
+  "javascript": "javascript/javascript-original.svg",
+  "typescript": "typescript/typescript-original.svg",
+  "csharp": "csharp/csharp-original.svg",
+  "cplusplus": "cplusplus/cplusplus-original.svg",
+  "react": "react/react-original.svg",
+  "nextjs": "nextjs/nextjs-original.svg",
+  "html5": "html5/html5-original.svg",
+  "css3": "css3/css3-original.svg",
+  "mysql": "mysql/mysql-original.svg",
+  "sqlite": "sqlite/sqlite-original.svg",
+  "prisma": "prisma/prisma-original.svg",
+  "arduino": "arduino/arduino-original.svg",
+  "docker": "docker/docker-original.svg",
+  "jenkins": "jenkins/jenkins-original.svg",
+  "git": "git/git-original.svg",
+  "vscode": "vscode/vscode-original.svg",
+  "postman": "postman/postman-original.svg"
+}

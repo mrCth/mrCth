@@ -1,0 +1,57 @@
+name: Forge telemetry and icons
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 0 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/telemetry.yml', 'assets/icons-manifest.json']
+permissions:
+  contents: write
+concurrency:
+  group: forge-telemetry
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Download app icons
+        run: |
+          python3 - <<'PY2'
+          import json, pathlib, urllib.request, xml.etree.ElementTree as ET
+          root = pathlib.Path('assets/icons')
+          root.mkdir(exist_ok=True)
+          for name, path in json.loads(pathlib.Path('assets/icons-manifest.json').read_text()).items():
+              try:
+                  data = urllib.request.urlopen('https://raw.githubusercontent.com/devicons/devicon/master/icons/' + path, timeout=20).read()
+                  assert ET.fromstring(data).tag.endswith('svg')
+                  (root / (name + '.svg')).write_bytes(data)
+              except Exception as e:
+                  print(f'Icon {name}: {e}; keeping existing icon')
+          PY2
+      - name: Generate stats
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=mrCth&show_icons=true&bg_color=141011&title_color=C9A66B&text_color=E5D9C6&icon_color=B74747&border_color=70413B
+          path: assets/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+      - name: Generate languages
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: username=mrCth&layout=compact&bg_color=141011&title_color=C9A66B&text_color=E5D9C6&border_color=70413B
+          path: assets/top-langs.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: true
+      - name: Commit generated assets
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'chore: refresh forge telemetry'
+          git pull --rebase origin main
+          git push origin HEAD:main
